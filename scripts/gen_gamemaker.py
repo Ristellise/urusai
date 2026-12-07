@@ -101,7 +101,7 @@ fo.write("""<!--SoLoud wrapper (extension) for game maker-->
   <files>
     <file>
       <filename>soloud_gamemaker_dll.dll</filename>
-      <origname>extensions\soloud_gamemaker_dll.dll</origname>
+      <origname>extensions\\soloud_gamemaker_dll.dll</origname>
       <init></init>
       <final></final>
       <kind>1</kind>
@@ -372,17 +372,18 @@ for x in soloud_codegen.soloud_func:
 fo.close()
 print("soloud_gamemaker_dll.def generated")
 
-print("compiling dll")
-callp = ["compile_gamemaker_dll.bat"]
-subprocess.call(callp)
+if sys.platform == "win32" and os.path.isfile("compile_gamemaker_dll.bat"):
+  print("compiling dll")
+  callp = ["compile_gamemaker_dll.bat"]
+  subprocess.call(callp)
 
-if not os.path.exists("gm_temp/soloud"):
-  os.makedirs("gm_temp/soloud")
-print("copying files to gm_temp")
-shutil.copy("soloud.extension.gmx", "gm_temp")
-shutil.copy("soloud_gamemaker_dll.dll", "gm_temp/soloud")
-shutil.copy("../lib/soloud_x86.dll", "gm_temp/soloud")
+  if not os.path.exists("gm_temp/soloud"):
+    os.makedirs("gm_temp/soloud")
+  print("copying files to gm_temp")
+  shutil.copy("soloud.extension.gmx", "gm_temp")
+  shutil.copy("soloud_gamemaker_dll.dll", "gm_temp/soloud")
+  shutil.copy("../lib/soloud_x86.dll", "gm_temp/soloud")
 
-callp = ["make_gmez.bat"]
-subprocess.call(callp)
+  callp = ["make_gmez.bat"]
+  subprocess.call(callp)
 

@@ -230,7 +230,7 @@ namespace SoLoud
 		};
 
 		// Initialize SoLoud. Must be called before SoLoud can be used.
-		result init(unsigned int aFlags = Soloud::CLIP_ROUNDOFF, unsigned int aBackend = Soloud::AUTO, unsigned int aSamplerate = Soloud::AUTO, unsigned int aBufferSize = Soloud::AUTO, unsigned int aChannels = 2, void const * clientData = NULL);
+		result init(unsigned int aFlags = Soloud::CLIP_ROUNDOFF, unsigned int aBackend = Soloud::AUTO, unsigned int aSamplerate = Soloud::AUTO, unsigned int aBufferSize = Soloud::AUTO, unsigned int aChannels = 2);
 
 		result pause();
 		result resume();
@@ -590,6 +590,8 @@ namespace SoLoud
 		unsigned int mActiveVoice[VOICE_COUNT];
 		// Number of currently active voices
 		unsigned int mActiveVoiceCount;
+		// Initialize with backend-specific client data (e.g. SDL3)
+		result initWithClientData(unsigned int aFlags, unsigned int aBackend, unsigned int aSamplerate, unsigned int aBufferSize, unsigned int aChannels, const void *aClientData);
 		// Active voices list needs to be recalculated
 		bool mActiveVoiceDirty;
 	};

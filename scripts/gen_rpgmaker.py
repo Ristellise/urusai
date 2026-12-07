@@ -825,12 +825,12 @@ module DL
   module CParser
     def parse_struct_signature(signature, tymap=nil)
       if( signature.is_a?(String) )
-        signature = signature.split(/\s*,\s*/)
+        signature = signature.split(/\\s*,\\s*/)
       end
       mems = []
       tys  = []
       signature.each{|msig|
-        tks = msig.split(/\s+(\*)?/)
+        tks = msig.split(/\\s+(\\*)?/)
         ty = tks[0..-2].join(" ")
         member = tks[-1]
 

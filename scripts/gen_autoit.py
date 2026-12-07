@@ -3,9 +3,9 @@
 
 from soloud_codegen import *
 
-fo = open("soloud.au3", "w")
+fo = open("../glue/soloud.au3", "w")
 
-"""
+r"""
 Global $dll = DllOpen(@ScriptDir & "\soloud.dll")
 
 Const $CONSTANT = 1234567890

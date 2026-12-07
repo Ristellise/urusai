@@ -1,0 +1,115 @@
+name: Build Urusai (C/C++, Glue & Python Wheels)
+
+on:
+  push:
+    branches: [master, main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-native:
+    name: Native (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x64
+            os: ubuntu-latest
+            ext: so
+          - name: windows-x64
+            os: windows-latest
+            ext: dll
+          - name: macos-arm64
+            os: macos-latest
+            ext: dylib
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure & Build C/C++ Libraries + Smoke Test
+        run: |
+          cmake -S . -B build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DURUSAI_BUILD_SHARED=ON \
+            -DURUSAI_BUILD_STATIC=ON \
+            -DURUSAI_BUILD_TESTS=ON \
+            -DURUSAI_BACKEND_MINIAUDIO=ON \
+            -DURUSAI_BACKEND_NULL=ON \
+            -DURUSAI_BACKEND_NOSOUND=ON
+          cmake --build build --config Release --parallel
+          ctest --test-dir build -C Release --output-on-failure
+
+      - name: Stage Release Bundle (lib + headers + modernized glue)
+        shell: bash
+        run: |
+          cmake --install build --config Release --prefix stage
+          cp -r glue stage/glue
+          cp LICENSE README.md AUTHORS stage/
+
+      - name: Upload Native Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: urusai-${{ matrix.name }}
+          path: stage/
+
+  build-wheels:
+    name: Python Wheel (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x64
+            os: ubuntu-latest
+          - name: windows-x64
+            os: windows-latest
+          - name: macos-arm64
+            os: macos-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Build Python Wheel
+        run: |
+          uv build --wheel --out-dir dist
+
+      - name: Smoke Test Installed Wheel
+        run: |
+          uv run --no-project --with ./dist/*.whl python tests/test_python.py
+
+      - name: Upload Wheel Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: urusai-wheel-${{ matrix.name }}
+          path: dist/*.whl
+
+  release:
+    needs: [build-native, build-wheels]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Package Native Archives
+        run: |
+          mkdir -p release_assets
+          for dir in artifacts/urusai-linux-* artifacts/urusai-macos-*; do
+            [ -d "$dir" ] && tar -czf "release_assets/$(basename "$dir").tar.gz" -C "$dir" .
+          done
+          for dir in artifacts/urusai-windows-*; do
+            [ -d "$dir" ] && (cd "$dir" && zip -r "../../release_assets/$(basename "$dir").zip" .)
+          done
+          cp artifacts/urusai-wheel-*/*.whl release_assets/
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release_assets/*

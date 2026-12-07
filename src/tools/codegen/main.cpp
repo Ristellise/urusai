@@ -510,21 +510,50 @@ void parse(const char *aFilename, int aPrintProgress = 0)
 				else
 				if (c && s == c->mName)
 				{
-					// CTor
-					Method *m = new Method;
-					m->mFuncName = c->mName;
-					m->mRetType = c->mName;
-					EXPECT("(");
-					parse_params(m, b, ofs);
-					c->mMethod.push_back(m);
-					EXPECT(";");
-					
+					string next = token(b, ofs);
+					if (next == "&")
+					{
+						// Skip copy-assignment operator (e.g. `Wav& operator=(const Wav&);`)
+						while (token(b, ofs) != ";") {}
+					}
+					else if (omit && next == "(")
+					{
+						// Skip private/non-exported constructors (e.g. copy ctor `Wav(const Wav&);`)
+						// while keeping default 0-arg ctors like `Ay()` which SoLoud's C API exports.
+						string peek = token(b, ofs);
+						if (peek == ")")
+						{
+							Method *m = new Method;
+							m->mFuncName = c->mName;
+							m->mRetType = c->mName;
+							c->mMethod.push_back(m);
+							EXPECT(";");
+						}
+						else
+						{
+							while (token(b, ofs) != ";") {}
+						}
+					}
+					else
+					{
+						// CTor (`next` already consumed "(")
+						Method *m = new Method;
+						m->mFuncName = c->mName;
+						m->mRetType = c->mName;
+						parse_params(m, b, ofs);
+						c->mMethod.push_back(m);
+						EXPECT(";");
+					}
+				}
+				else
+				if (s == "private:" || s == "protected:")
+				{
+					omit = 1;
 				}
 				else
 				if (s == "public:")
 				{
 					omit = !omit;
-//					printf("\n%s going omit %d", c->mName.c_str(), omit);
 				}
 				else
 				{
