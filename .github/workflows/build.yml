@@ -143,7 +143,7 @@ jobs:
           mkdir -p ruby/lib/urusai
           cp glue/soloud.rb ruby/lib/urusai/soloud.rb
           mkdir -p dist_gem
-          (cd ruby && gem build urusai.gemspec -o ../dist_gem/urusai-0.1.0.gem)
+          (cd ruby && gem build urusai.gemspec && mv urusai-*.gem ../dist_gem/)
 
       - name: Upload RubyGem Artifact
         uses: actions/upload-artifact@v4

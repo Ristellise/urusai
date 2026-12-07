@@ -358,7 +358,10 @@ namespace SoLoud
 		{
 			if (aBufferSize == Soloud::AUTO) buffersize = 2048;
 
-			int ret = miniaudio_init(this, aFlags, samplerate, buffersize, aChannels);
+			// Let miniaudio query and open at the OS device's native sample rate
+			// when caller requested Soloud::AUTO (0), avoiding unnecessary resampling.
+			unsigned int ma_sr = (aSamplerate == Soloud::AUTO) ? 0 : samplerate;
+			int ret = miniaudio_init(this, aFlags, ma_sr, buffersize, aChannels);
 			if (ret == 0)
 			{
 				inited = 1;
@@ -1779,10 +1782,11 @@ namespace SoLoud
 
 					if (voice->mSrcOffset < SAMPLE_GRANULARITY * FIXPOINT_FRAC_MUL)
 					{
-						writesamples = ((SAMPLE_GRANULARITY * FIXPOINT_FRAC_MUL) - voice->mSrcOffset) / step_fixed + 1;
+						unsigned long long remain = (unsigned long long)(SAMPLE_GRANULARITY * FIXPOINT_FRAC_MUL) - voice->mSrcOffset;
+						writesamples = (unsigned int)((remain + step_fixed - 1) / step_fixed);
 
-						// avoid reading past the current buffer..
-						if (((writesamples * step_fixed + voice->mSrcOffset) >> FIXPOINT_FRAC_BITS) >= SAMPLE_GRANULARITY)
+						// Last sample read is at (writesamples - 1) * step_fixed + voice->mSrcOffset.
+						while (writesamples > 0 && ((((unsigned long long)(writesamples - 1) * step_fixed + voice->mSrcOffset) >> FIXPOINT_FRAC_BITS) >= SAMPLE_GRANULARITY))
 							writesamples--;
 					}
 
@@ -1933,10 +1937,11 @@ namespace SoLoud
 
 					if (voice->mSrcOffset < SAMPLE_GRANULARITY * FIXPOINT_FRAC_MUL)
 					{
-						writesamples = ((SAMPLE_GRANULARITY * FIXPOINT_FRAC_MUL) - voice->mSrcOffset) / step_fixed + 1;
+						unsigned long long remain = (unsigned long long)(SAMPLE_GRANULARITY * FIXPOINT_FRAC_MUL) - voice->mSrcOffset;
+						writesamples = (unsigned int)((remain + step_fixed - 1) / step_fixed);
 
-						// avoid reading past the current buffer..
-						if (((writesamples * step_fixed + voice->mSrcOffset) >> FIXPOINT_FRAC_BITS) >= SAMPLE_GRANULARITY)
+						// Last sample read is at (writesamples - 1) * step_fixed + voice->mSrcOffset.
+						while (writesamples > 0 && ((((unsigned long long)(writesamples - 1) * step_fixed + voice->mSrcOffset) >> FIXPOINT_FRAC_BITS) >= SAMPLE_GRANULARITY))
 							writesamples--;
 					}
 

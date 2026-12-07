@@ -1,6 +1,6 @@
 Gem::Specification.new do |s|
   s.name        = "urusai"
-  s.version     = "0.1.0"
+  s.version     = "0.1.1"
   s.summary     = "Urusai — modernized SoLoud audio engine bindings for Ruby 3 (Fiddle)"
   s.description = "Cross-platform Fiddle::Importer Ruby bindings for Urusai (modernized fork of Jari Komppa's SoLoud)."
   s.authors     = ["Ristellise", "Jari Komppa"]

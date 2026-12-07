@@ -3,5 +3,5 @@
 require_relative "urusai/soloud"
 
 module Urusai
-  VERSION = "0.1.0"
+  VERSION = "0.1.1"
 end

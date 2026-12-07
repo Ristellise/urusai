@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <PackageId>Urusai</PackageId>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <Authors>Ristellise, Jari Komppa</Authors>
     <Description>Urusai — modernized SoLoud audio engine fork (.NET bindings + cross-platform native libraries)</Description>
     <PackageLicenseExpression>Zlib</PackageLicenseExpression>

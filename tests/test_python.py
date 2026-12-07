@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ctypes
 import io
 import math
 import struct
@@ -58,6 +59,26 @@ def main() -> None:
             # Double-close safety
             wav.close()
             wav.close()
+
+        # Verify pitched-down resampling (step < 1.0) has no 512-sample boundary phase jumps.
+        sine_2k = _make_wav_bytes(freq=2000.0, duration_s=0.5, sr=44100)
+        sl.set_main_resampler(urusai.Soloud.RESAMPLER_CATMULLROM)
+        with urusai.WavStream() as s2:
+            assert s2.load_mem(sine_2k, len(sine_2k), True, False) == 0
+            vh2 = sl.play(s2, 1.0, 0.0, 1)
+            sl.set_relative_play_speed(vh2, 0.95)
+            sl.set_pause(vh2, 0)
+            mix_buf = (ctypes.c_float * (1024 * 2))()
+            left: list[float] = []
+            for _ in range(10):
+                sl.mix(mix_buf, 1024)
+                left.extend(mix_buf[0::2])
+            # Max 2nd derivative of 0.5-amp 1900Hz sine is ~0.036; phase jumps spike > 0.06
+            max_d2 = max(
+                abs(left[i + 1] - 2.0 * left[i] + left[i - 1])
+                for i in range(100, len(left) - 10)
+            )
+            assert max_d2 < 0.05, f"resampler phase discontinuity detected: max_d2={max_d2:.5f}"
 
         sl.deinit()
 

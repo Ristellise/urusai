@@ -4,7 +4,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "urusai"
-version = "0.1.0"
+version = "0.1.1"
 description = "Urusai — modernized SoLoud audio engine fork with cross-platform miniaudio/SDL3 backends and Python 3 bindings"
 readme = "README.md"
 license = { text = "Zlib" }
