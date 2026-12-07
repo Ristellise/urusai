@@ -1,4 +1,4 @@
-name: Build Urusai (C/C++, Glue & Python Wheels)
+name: Build Urusai (C/C++, Python, .NET, Ruby, D & Glue)
 
 on:
   push:
@@ -17,13 +17,13 @@ jobs:
         include:
           - name: linux-x64
             os: ubuntu-latest
-            ext: so
+            gm: "OFF"
           - name: windows-x64
             os: windows-latest
-            ext: dll
+            gm: "ON"
           - name: macos-arm64
             os: macos-latest
-            ext: dylib
+            gm: "OFF"
 
     steps:
       - uses: actions/checkout@v4
@@ -36,6 +36,7 @@ jobs:
             -DURUSAI_BUILD_SHARED=ON \
             -DURUSAI_BUILD_STATIC=ON \
             -DURUSAI_BUILD_TESTS=ON \
+            -DURUSAI_BUILD_GAMEMAKER=${{ matrix.gm }} \
             -DURUSAI_BACKEND_MINIAUDIO=ON \
             -DURUSAI_BACKEND_NULL=ON \
             -DURUSAI_BACKEND_NOSOUND=ON
@@ -71,17 +72,14 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-
       - uses: astral-sh/setup-uv@v5
 
       - name: Build Python Wheel
-        run: |
-          uv build --wheel --out-dir dist
+        run: uv build --wheel --out-dir dist
 
       - name: Smoke Test Installed Wheel
         shell: bash
-        run: |
-          uv run --no-project --with ./dist/*.whl python tests/test_python.py
+        run: uv run --no-project --with ./dist/*.whl python tests/test_python.py
 
       - name: Upload Wheel Artifact
         uses: actions/upload-artifact@v4
@@ -89,18 +87,94 @@ jobs:
           name: urusai-wheel-${{ matrix.name }}
           path: dist/*.whl
 
+  build-dotnet:
+    name: .NET NuGet Package + C# Smoke Test
+    needs: [build-native]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: native_artifacts
+
+      - name: Stage Cross-Platform Native Libraries for NuGet
+        run: |
+          mkdir -p dotnet/Urusai/runtimes/linux-x64/native
+          mkdir -p dotnet/Urusai/runtimes/win-x64/native
+          mkdir -p dotnet/Urusai/runtimes/osx-arm64/native
+          cp native_artifacts/urusai-linux-x64/lib/liburusai.so dotnet/Urusai/runtimes/linux-x64/native/
+          cp native_artifacts/urusai-windows-x64/bin/urusai.dll dotnet/Urusai/runtimes/win-x64/native/
+          cp native_artifacts/urusai-macos-arm64/lib/liburusai.dylib dotnet/Urusai/runtimes/osx-arm64/native/
+
+      - name: Pack NuGet & Run C# Smoke Test
+        run: |
+          dotnet pack dotnet/Urusai/Urusai.csproj -c Release -o dist_nuget
+          LD_LIBRARY_PATH="$(pwd)/dotnet/Urusai/runtimes/linux-x64/native" \
+            dotnet run --project tests/dotnet_smoke/DotnetSmoke.csproj -c Release
+
+      - name: Upload NuGet Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: urusai-nuget
+          path: dist_nuget/*.nupkg
+
+  build-ruby:
+    name: RubyGem + Ruby 3 Fiddle Smoke Test
+    needs: [build-native]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: urusai-linux-x64
+          path: native_linux
+
+      - name: Run Ruby 3 Smoke Test & Build Gem
+        run: |
+          URUSAI_LIB_PATH="$(pwd)/native_linux/lib/liburusai.so" ruby tests/test_ruby.rb
+          mkdir -p ruby/lib/urusai
+          cp glue/soloud.rb ruby/lib/urusai/soloud.rb
+          mkdir -p dist_gem
+          (cd ruby && gem build urusai.gemspec -o ../dist_gem/urusai-0.1.0.gem)
+
+      - name: Upload RubyGem Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: urusai-gem
+          path: dist_gem/*.gem
+
+  check-d:
+    name: D Glue Compile Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install LDC & Compile-Check glue/soloud.d
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ldc
+          ldc2 -c glue/soloud.d -of=/tmp/soloud_d.o
+
   release:
-    needs: [build-native, build-wheels]
+    needs: [build-native, build-wheels, build-dotnet, build-ruby, check-d]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
 
-      - name: Package Native Archives
+      - name: Package Release Archives & Glue Bundle
         run: |
           mkdir -p release_assets
           for dir in artifacts/urusai-linux-* artifacts/urusai-macos-*; do
@@ -109,7 +183,17 @@ jobs:
           for dir in artifacts/urusai-windows-*; do
             [ -d "$dir" ] && (cd "$dir" && zip -r "../../release_assets/$(basename "$dir").zip" .)
           done
+          mkdir -p glue_stage
+          cp -r glue/* glue_stage/
+          cp -r d glue_stage/d
+          cp LICENSE README.md AUTHORS glue_stage/
+          if [ -f artifacts/urusai-windows-x64/bin/soloud_gamemaker_dll.dll ]; then
+            cp artifacts/urusai-windows-x64/bin/soloud_gamemaker_dll.dll glue_stage/gamemaker/
+          fi
+          (cd glue_stage && zip -r ../release_assets/urusai-glue.zip .)
           cp artifacts/urusai-wheel-*/*.whl release_assets/
+          cp artifacts/urusai-nuget/*.nupkg release_assets/
+          cp artifacts/urusai-gem/*.gem release_assets/
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2

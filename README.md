@@ -1,6 +1,6 @@
 # Urusai (うるさい)
 
-**Urusai** is a modernized fork of Jari Komppa's [SoLoud](https://github.com/jarikomppa/soloud) audio engine — easy to use, portable, C/C++ audio for games with first-class CMake, Python 3 wheels, and refreshed language bindings.
+**Urusai** is a modernized fork of Jari Komppa's [SoLoud](https://github.com/jarikomppa/soloud) audio engine — easy to use, portable, C/C++ audio for games with modern CMake, refreshed multi-language bindings, and prebuilt GitHub Releases for Python, .NET/C#, Ruby, D, GameMaker, RPG Maker, and C/C++.
 
 ![SoLoud](https://raw.github.com/jarikomppa/soloud/master/soloud.png)
 
@@ -10,14 +10,22 @@
 - **SDL3 backend (#402)** + `miniaudio` enabled by default (zero external OS audio SDKs required across Windows WASAPI, Linux PipeWire/Pulse/ALSA, and macOS CoreAudio).
 - **RPG Maker / Ogg Vorbis `LOOPSTART` & `LOOPLENGTH`** comment parsing in `WavStream` for sample-accurate intro + loop playback.
 - **Modern CMake 3.15–4.5+ build** at repo root (`liburusai` shared + `urusai_static` static + full C ABI compatible with `soloud_c.h`).
-- **Modernized language glue (`glue/`)**: Python 3 (`ctypes` with `bytes`/`memoryview` `load_mem`, nullable handles, double-free guards), Ruby 3 (`Fiddle::Importer`), C#/.NET (`[DllImport("urusai")]`), plus AutoIt, Beef, BlitzMax, D, GameMaker, and RPG Maker.
-- **Prebuilt cross-platform releases & Python wheels** (`win_amd64`, `linux_x86_64`, `macos_arm64`) built automatically via GitHub Actions.
+- **Modernized language glue & release packages**: Python 3 wheels, multi-RID .NET NuGet package (`.nupkg`), Ruby 3 (`Fiddle::Importer`) gem, D (DUB), C/C++ bundles, plus GameMaker (with compiled Windows DLL), RPG Maker, AutoIt, Beef, and BlitzMax in `urusai-glue.zip`.
 
-## Quick Start
+## Installing Prebuilt Releases
 
-### Python
+Grab the latest prebuilt binaries and language packages directly from **[GitHub Releases](https://github.com/Ristellise/urusai/releases/latest)** (no PyPI/NuGet registry required):
+
+### Python 3 (prebuilt wheels)
 ```bash
-pip install urusai   # or download a wheel from GitHub Releases
+# Linux x64
+uv pip install https://github.com/Ristellise/urusai/releases/latest/download/urusai-0.1.0-py3-none-linux_x86_64.whl
+
+# Windows x64
+uv pip install https://github.com/Ristellise/urusai/releases/latest/download/urusai-0.1.0-py3-none-win_amd64.whl
+
+# macOS arm64 (check Releases page for exact macOS wheel filename)
+uv pip install https://github.com/Ristellise/urusai/releases/latest/download/urusai-0.1.0-py3-none-macosx_26_0_arm64.whl
 ```
 ```python
 import urusai
@@ -29,11 +37,26 @@ with urusai.Soloud() as sl, urusai.WavStream() as bgm:
     sl.play(bgm)
 ```
 
-### C / C++ (CMake)
+### C# / .NET 8+ (NuGet `.nupkg` with bundled native runtimes)
+Download `Urusai.0.1.0.nupkg` from [GitHub Releases](https://github.com/Ristellise/urusai/releases/latest) (bundles `linux-x64`, `win-x64`, and `osx-arm64` native libraries) and add it as a local NuGet source:
 ```bash
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --parallel
+dotnet add package Urusai --source /path/to/downloaded/nupkg
 ```
+
+### Ruby 3+ (`.gem` using `Fiddle::Importer`)
+Download `urusai-0.1.0.gem` + your platform's native library (`liburusai.so` / `urusai.dll` / `liburusai.dylib`) from [GitHub Releases](https://github.com/Ristellise/urusai/releases/latest):
+```bash
+gem install ./urusai-0.1.0.gem
+```
+
+### C / C++ & Other Languages (D, RPG Maker, GameMaker, AutoIt, Beef, BlitzMax)
+- Prebuilt native libraries + headers + glue: `urusai-linux-x64.tar.gz`, `urusai-windows-x64.zip`, `urusai-macos-arm64.tar.gz`
+- All language glue files + compiled GameMaker DLL: `urusai-glue.zip`
+- Build from source with CMake:
+  ```bash
+  cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+  cmake --build build --parallel
+  ```
 
 ## License
 

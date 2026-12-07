@@ -23,6 +23,18 @@ void call_Soloud_initEx()
   gVar[gCmd[0].c_str()].i = (int)res;
 }
 
+void call_Soloud_pause()
+{
+  int res = (int)Soloud_pause((Soloud *)gVar[gCmd[3]].p);
+  gVar[gCmd[0].c_str()].i = (int)res;
+}
+
+void call_Soloud_resume()
+{
+  int res = (int)Soloud_resume((Soloud *)gVar[gCmd[3]].p);
+  gVar[gCmd[0].c_str()].i = (int)res;
+}
+
 void call_Soloud_deinit()
 {
   Soloud_deinit((Soloud *)gVar[gCmd[3]].p);
@@ -2612,6 +2624,14 @@ void setup_soloud_calls()
   gSoloudCalls["Soloud"]["initEx"].info = "int Soloud_initEx( \n    Soloud * aSoloud,\n    unsigned int aFlags,\n    unsigned int aBackend,\n    unsigned int aSamplerate,\n    unsigned int aBufferSize,\n    unsigned int aChannels)";
   gSoloudCalls["Soloud"]["initEx"].parcount = 6;
   gSoloudCalls["Soloud"]["initEx"].varmask = 1;
+  gSoloudCalls["Soloud"]["pause"].p = call_Soloud_pause;
+  gSoloudCalls["Soloud"]["pause"].info = "int Soloud_pause( \n    Soloud * aSoloud)";
+  gSoloudCalls["Soloud"]["pause"].parcount = 1;
+  gSoloudCalls["Soloud"]["pause"].varmask = 1;
+  gSoloudCalls["Soloud"]["resume"].p = call_Soloud_resume;
+  gSoloudCalls["Soloud"]["resume"].info = "int Soloud_resume( \n    Soloud * aSoloud)";
+  gSoloudCalls["Soloud"]["resume"].parcount = 1;
+  gSoloudCalls["Soloud"]["resume"].varmask = 1;
   gSoloudCalls["Soloud"]["deinit"].p = call_Soloud_deinit;
   gSoloudCalls["Soloud"]["deinit"].info = "void Soloud_deinit( \n    Soloud * aSoloud)";
   gSoloudCalls["Soloud"]["deinit"].parcount = 1;

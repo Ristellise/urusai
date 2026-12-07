@@ -1157,7 +1157,15 @@ end
 module SoLoud
     module CAPI
     	extend DL::Importer
-    	dlload 'system/soloud_x86.dll'
+    	begin
+    	  dlload 'System/urusai.dll'
+    	rescue
+    	  begin
+    	    dlload 'urusai.dll'
+    	  rescue
+    	    dlload 'System/soloud_x86.dll'
+    	  end
+    	end
 
 """)
 

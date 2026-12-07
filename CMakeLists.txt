@@ -12,6 +12,7 @@ option(URUSAI_BUILD_SHARED "Build shared library (liburusai / urusai.dll) with C
 option(URUSAI_BUILD_STATIC "Build static library (urusai_static)" ON)
 option(URUSAI_BUILD_C_API "Include C API (soloud_c.cpp)" ON)
 option(URUSAI_BUILD_TESTS "Build C++ smoke test executable" OFF)
+option(URUSAI_BUILD_GAMEMAKER "Build GameMaker wrapper DLL (Windows only)" OFF)
 option(URUSAI_INSTALL_PYTHON_EXT "Install shared library into Python package layout" OFF)
 
 # Backends (miniaudio + null + nosound enabled by default: zero external deps)
@@ -256,6 +257,17 @@ else()
         )
     endif()
     install(DIRECTORY include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/urusai)
+endif()
+
+if(URUSAI_BUILD_GAMEMAKER AND WIN32)
+    add_library(soloud_gamemaker_dll SHARED
+        glue/gamemaker/soloud_gamemaker_dll.c
+        glue/gamemaker/soloud_gamemaker_dll.def
+    )
+    set_target_properties(soloud_gamemaker_dll PROPERTIES OUTPUT_NAME "soloud_gamemaker_dll")
+    if(NOT URUSAI_INSTALL_PYTHON_EXT)
+        install(TARGETS soloud_gamemaker_dll RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+    endif()
 endif()
 
 # ---------------------------------------------------------------------------

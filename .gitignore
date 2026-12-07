@@ -30,8 +30,13 @@ docsrc/kindlegen_output.txt
 *.idb
 *.pdb
 docsrc/20*
-glue/*
-scripts/soloud_codegen.py
-glue/rpgmaker_soloud.rb
 *.lastcodeanalysissucceeded
 *.bak
+dotnet/**/bin/
+dotnet/**/obj/
+dotnet/**/runtimes/
+tests/dotnet_smoke/bin/
+tests/dotnet_smoke/obj/
+ruby/lib/urusai/
+*.nupkg
+*.gem

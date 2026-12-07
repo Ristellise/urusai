@@ -1,0 +1,10 @@
+{
+  "name": "urusai",
+  "description": "Urusai — modernized SoLoud audio engine D bindings",
+  "license": "Zlib",
+  "targetType": "sourceLibrary",
+  "sourcePaths": ["../glue"],
+  "importPaths": ["../glue"],
+  "sourceFiles": ["../glue/soloud.d"],
+  "libs": ["urusai"]
+}

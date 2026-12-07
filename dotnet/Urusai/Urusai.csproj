@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <PackageId>Urusai</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>Ristellise, Jari Komppa</Authors>
+    <Description>Urusai — modernized SoLoud audio engine fork (.NET bindings + cross-platform native libraries)</Description>
+    <PackageLicenseExpression>Zlib</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/Ristellise/urusai</RepositoryUrl>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\glue\soloud.cs" Link="Soloud.cs" />
+  </ItemGroup>
+
+  <!-- Bundle any staged native runtime libraries into the NuGet package -->
+  <ItemGroup>
+    <None Include="runtimes\**\*" Pack="true" PackagePath="runtimes\%(RecursiveDir)%(Filename)%(Extension)" Condition="Exists('runtimes')" />
+  </ItemGroup>
+</Project>
