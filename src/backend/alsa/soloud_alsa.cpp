@@ -71,11 +71,10 @@ namespace SoLoud
                 data->sampleBuffer[i] = static_cast<short>(floor(data->buffer[i] 
                                                           * static_cast<float>(0x7fff)));
             }
+            snd_pcm_wait(data->alsaDeviceHandle, -1);
             if (snd_pcm_writei(data->alsaDeviceHandle, data->sampleBuffer, data->samples) == -EPIPE)
                 snd_pcm_prepare(data->alsaDeviceHandle);
-                
         }
-        
     }
 
     static void alsaCleanup(Soloud *aSoloud)
@@ -91,8 +90,11 @@ namespace SoLoud
             Thread::wait(data->threadHandle);
             Thread::release(data->threadHandle);
         }
-        snd_pcm_drain(data->alsaDeviceHandle);
-        snd_pcm_close(data->alsaDeviceHandle);
+        if (data->alsaDeviceHandle)
+        {
+            snd_pcm_drain(data->alsaDeviceHandle);
+            snd_pcm_close(data->alsaDeviceHandle);
+        }
         if (0 != data->sampleBuffer)
         {
             delete[] data->sampleBuffer;
@@ -112,7 +114,7 @@ namespace SoLoud
         aSoloud->mBackendData = data;
         aSoloud->mBackendCleanupFunc = alsaCleanup;
         data->samples = aBuffer;
-        data->channels = 2;
+        data->channels = aChannels;
         data->soloud = aSoloud;
 
         int rc;
@@ -120,6 +122,8 @@ namespace SoLoud
         rc = snd_pcm_open(&handle, "default", SND_PCM_STREAM_PLAYBACK, 0);
         if (rc < 0)
         {
+            alsaCleanup(aSoloud);
+            aSoloud->mBackendCleanupFunc = 0;
             return UNKNOWN_ERROR;
         }
         
@@ -131,7 +135,7 @@ namespace SoLoud
 
         snd_pcm_hw_params_set_access(handle, params, SND_PCM_ACCESS_RW_INTERLEAVED);
         snd_pcm_hw_params_set_format(handle, params, SND_PCM_FORMAT_S16_LE);
-        snd_pcm_hw_params_set_channels(handle, params, 2);
+        snd_pcm_hw_params_set_channels(handle, params, aChannels);
         snd_pcm_hw_params_set_buffer_size(handle, params, aBuffer);
         
         unsigned int val = aSamplerate;
@@ -139,6 +143,8 @@ namespace SoLoud
         rc = snd_pcm_hw_params_set_rate_near(handle, params, &val, &dir);
         if (rc < 0)
         {
+            alsaCleanup(aSoloud);
+            aSoloud->mBackendCleanupFunc = 0;
             return UNKNOWN_ERROR;
         }
 

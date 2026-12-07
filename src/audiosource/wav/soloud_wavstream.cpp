@@ -258,7 +258,7 @@ namespace SoLoud
 					{
 						for (k = 0; k < mChannels; k++)
 						{
-							aBuffer[k * aSamplesToRead + i + j] = tmp[j * mCodec.mFlac->channels + k];
+							aBuffer[k * aBufferSize + i + j] = tmp[j * mCodec.mFlac->channels + k];
 						}
 					}
 				}
@@ -279,7 +279,7 @@ namespace SoLoud
 					{
 						for (k = 0; k < mChannels; k++)
 						{
-							aBuffer[k * aSamplesToRead + i + j] = tmp[j * mCodec.mMp3->channels + k];
+							aBuffer[k * aBufferSize + i + j] = tmp[j * mCodec.mMp3->channels + k];
 						}
 					}
 				}
@@ -327,7 +327,7 @@ namespace SoLoud
 					{
 						for (k = 0; k < mChannels; k++)
 						{
-							aBuffer[k * aSamplesToRead + i + j] = tmp[j * mCodec.mWav->channels + k];
+							aBuffer[k * aBufferSize + i + j] = tmp[j * mCodec.mWav->channels + k];
 						}
 					}
 				}
@@ -341,21 +341,53 @@ namespace SoLoud
 
 	result WavStreamInstance::seek(double aSeconds, float* mScratch, unsigned int mScratchSize)
 	{
-		if (mCodec.mOgg)
+		if (aSeconds < 0)
+			aSeconds = 0;
+		int pos = (int)floor(mBaseSamplerate * aSeconds);
+		switch (mParent->mFiletype)
 		{
-			int pos = (int)floor(mBaseSamplerate * aSeconds);
-			stb_vorbis_seek(mCodec.mOgg, pos);
-			// Since the position that we just sought to might not be *exactly*
-			// the position we asked for, we're re-calculating the position just
-			// for the sake of correctness.
-			mOffset = stb_vorbis_get_sample_offset(mCodec.mOgg);
-			double newPosition = float(mOffset / mBaseSamplerate);
-			mStreamPosition = newPosition;
-			return 0;
+		case WAVSTREAM_OGG:
+			if (mCodec.mOgg)
+			{
+				stb_vorbis_seek(mCodec.mOgg, pos);
+				mOggFrameSize = 0;
+				mOggFrameOffset = 0;
+				mOffset = stb_vorbis_get_sample_offset(mCodec.mOgg);
+				mStreamPosition = (double)mOffset / (double)mBaseSamplerate;
+				return SO_NO_ERROR;
+			}
+			break;
+		case WAVSTREAM_FLAC:
+			if (mCodec.mFlac)
+			{
+				drflac_seek_to_pcm_frame(mCodec.mFlac, (drflac_uint64)pos);
+				mOffset = (unsigned int)pos;
+				mStreamPosition = (double)mOffset / (double)mBaseSamplerate;
+				return SO_NO_ERROR;
+			}
+			break;
+		case WAVSTREAM_MP3:
+			if (mCodec.mMp3)
+			{
+				drmp3_seek_to_pcm_frame(mCodec.mMp3, (drmp3_uint64)pos);
+				mOffset = (unsigned int)pos;
+				mStreamPosition = (double)mOffset / (double)mBaseSamplerate;
+				return SO_NO_ERROR;
+			}
+			break;
+		case WAVSTREAM_WAV:
+			if (mCodec.mWav)
+			{
+				drwav_seek_to_pcm_frame(mCodec.mWav, (drwav_uint64)pos);
+				mOffset = (unsigned int)pos;
+				mStreamPosition = (double)mOffset / (double)mBaseSamplerate;
+				return SO_NO_ERROR;
+			}
+			break;
+		default:
+			break;
 		}
-		else {
-			return AudioSourceInstance::seek(aSeconds, mScratch, mScratchSize);
-		}
+		return AudioSourceInstance::seek(aSeconds, mScratch, mScratchSize);
 	}
 
 	result WavStreamInstance::rewind()
@@ -394,7 +426,7 @@ namespace SoLoud
 
 	bool WavStreamInstance::hasEnded()
 	{
-		if (mOffset >= mParent->mSampleCount)
+		if (!(mFlags & AudioSourceInstance::LOOPING) && mOffset >= mParent->mSampleCount)
 		{
 			return 1;
 		}
@@ -457,8 +489,47 @@ namespace SoLoud
 		}
 		mBaseSamplerate = (float)info.sample_rate;
 		int samples = stb_vorbis_stream_length_in_samples(v);
+		// Parse RPG Maker / Vorbis LOOPSTART and LOOPLENGTH tags (in samples)
+		stb_vorbis_comment comment = stb_vorbis_get_comment(v);
+		long long loopStart = -1;
+		long long loopLength = -1;
+		for (int ci = 0; ci < comment.comment_list_length; ci++)
+		{
+			const char *tag = comment.comment_list[ci];
+			if (!tag) continue;
+			if ((tag[0] == 'L' || tag[0] == 'l') && (tag[1] == 'O' || tag[1] == 'o') &&
+			    (tag[2] == 'O' || tag[2] == 'o') && (tag[3] == 'P' || tag[3] == 'p'))
+			{
+				const char *eq = strchr(tag, '=');
+				if (!eq) continue;
+				size_t keyLen = (size_t)(eq - tag);
+				if (keyLen == 9 &&
+				    (tag[4] == 'S' || tag[4] == 's') && (tag[5] == 'T' || tag[5] == 't') &&
+				    (tag[6] == 'A' || tag[6] == 'a') && (tag[7] == 'R' || tag[7] == 'r') &&
+				    (tag[8] == 'T' || tag[8] == 't'))
+				{
+					loopStart = atoll(eq + 1);
+				}
+				else if (keyLen == 10 &&
+				    (tag[4] == 'L' || tag[4] == 'l') && (tag[5] == 'E' || tag[5] == 'e') &&
+				    (tag[6] == 'N' || tag[6] == 'n') && (tag[7] == 'G' || tag[7] == 'g') &&
+				    (tag[8] == 'T' || tag[8] == 't') && (tag[9] == 'H' || tag[9] == 'h'))
+				{
+					loopLength = atoll(eq + 1);
+				}
+			}
+		}
 		stb_vorbis_close(v);
 		mFiletype = WAVSTREAM_OGG;
+
+		if (loopStart >= 0 && info.sample_rate > 0)
+		{
+			mLoopPoint = (double)loopStart / (double)info.sample_rate;
+			if (loopLength > 0 && loopStart + loopLength < samples)
+			{
+				samples = (int)(loopStart + loopLength);
+			}
+		}
 
 		mSampleCount = samples;
 
