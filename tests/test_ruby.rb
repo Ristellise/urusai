@@ -2,19 +2,19 @@
 
 require_relative "../glue/soloud"
 
-sl = SoLoud::Soloud.new
-rc = sl.init(SoLoud::Soloud::CLIP_ROUNDOFF, SoLoud::Soloud::NULLDRIVER, 44100, 512, 2)
+sl = Soloud.new
+rc = sl.init(Soloud::CLIP_ROUNDOFF, Soloud::NULLDRIVER, 44100, 512, 2)
 raise "Soloud.init failed: #{rc}" unless rc == 0
 
 ver = sl.get_version
 raise "Unexpected version 0" unless ver > 0
 
-bus = SoLoud::Bus.new
+bus = Bus.new
 bh = sl.play(bus)
 raise "Invalid bus handle" if sl.is_valid_voice_handle(bh) == 0
 
-sfx = SoLoud::Sfxr.new
-sfx.load_preset(SoLoud::Sfxr::COIN, 42)
+sfx = Sfxr.new
+sfx.load_preset(Sfxr::COIN, 42)
 vh = bus.play(sfx, 0.5)
 raise "Invalid sfx handle" if sl.is_valid_voice_handle(vh) == 0
 

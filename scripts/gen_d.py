@@ -105,12 +105,14 @@ fo.write("\n")
 #
 
 def fix_default_param(defparam, classname):
-    """ 'fixes' default parameters from C to what python expectes """
+    """ 'fixes' default parameters from C to what D expects """
     if (classname + '::') == defparam[0:len(classname)+2:]:
         return defparam[len(classname)+2::]
-    #if defparam[len(defparam)-1] == "f":
-    #    return defparam[0:len(defparam)-1]
-    return defparam
+    if defparam == "true":
+        return "1"
+    if defparam == "false":
+        return "0"
+    return defparam.replace("::", ".")
 
 def external_pointer_fix(param):
     if param == "SoloudObject":

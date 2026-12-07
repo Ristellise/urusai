@@ -1258,7 +1258,7 @@ pure @safe nothrow @nogc:
 		Monotone_destroy(objhandle);
 	}
 
-	public int setParams(int aHardwareChannels, int aWaveform = Soloud::WAVE_SQUARE)
+	public int setParams(int aHardwareChannels, int aWaveform = Soloud.WAVE_SQUARE)
 	{
 		return Monotone_setParamsEx(objhandle, aHardwareChannels, aWaveform);
 	}
@@ -1268,7 +1268,7 @@ pure @safe nothrow @nogc:
 		return Monotone_load(objhandle, aFilename);
 	}
 
-	public int loadMem(ubyte* aMem, uint aLength, int aCopy = false, int aTakeOwnership = true)
+	public int loadMem(ubyte* aMem, uint aLength, int aCopy = 0, int aTakeOwnership = 1)
 	{
 		return Monotone_loadMemEx(objhandle, aMem, aLength, aCopy, aTakeOwnership);
 	}
@@ -1485,7 +1485,7 @@ pure @safe nothrow @nogc:
 		return Openmpt_load(objhandle, aFilename);
 	}
 
-	public int loadMem(ubyte* aMem, uint aLength, int aCopy = false, int aTakeOwnership = true)
+	public int loadMem(ubyte* aMem, uint aLength, int aCopy = 0, int aTakeOwnership = 1)
 	{
 		return Openmpt_loadMemEx(objhandle, aMem, aLength, aCopy, aTakeOwnership);
 	}
@@ -1777,7 +1777,7 @@ pure @safe nothrow @nogc:
 		return Sfxr_loadParams(objhandle, aFilename);
 	}
 
-	public int loadParamsMem(ubyte* aMem, uint aLength, int aCopy = false, int aTakeOwnership = true)
+	public int loadParamsMem(ubyte* aMem, uint aLength, int aCopy = 0, int aTakeOwnership = 1)
 	{
 		return Sfxr_loadParamsMemEx(objhandle, aMem, aLength, aCopy, aTakeOwnership);
 	}
@@ -2002,7 +2002,7 @@ pure @safe nothrow @nogc:
 		return TedSid_load(objhandle, aFilename);
 	}
 
-	public int loadMem(ubyte* aMem, uint aLength, int aCopy = false, int aTakeOwnership = true)
+	public int loadMem(ubyte* aMem, uint aLength, int aCopy = 0, int aTakeOwnership = 1)
 	{
 		return TedSid_loadMemEx(objhandle, aMem, aLength, aCopy, aTakeOwnership);
 	}
@@ -2331,7 +2331,7 @@ pure @safe nothrow @nogc:
 		return Wav_load(objhandle, aFilename);
 	}
 
-	public int loadMem(ubyte* aMem, uint aLength, int aCopy = false, int aTakeOwnership = true)
+	public int loadMem(ubyte* aMem, uint aLength, int aCopy = 0, int aTakeOwnership = 1)
 	{
 		return Wav_loadMemEx(objhandle, aMem, aLength, aCopy, aTakeOwnership);
 	}
@@ -2351,7 +2351,7 @@ pure @safe nothrow @nogc:
 		return Wav_loadRawWave16Ex(objhandle, aMem, aLength, aSamplerate, aChannels);
 	}
 
-	public int loadRawWave(float[] aMem, uint aLength, float aSamplerate = 44100.0f, uint aChannels = 1, int aCopy = false, int aTakeOwnership = true)
+	public int loadRawWave(float[] aMem, uint aLength, float aSamplerate = 44100.0f, uint aChannels = 1, int aCopy = 0, int aTakeOwnership = 1)
 	{
 		return Wav_loadRawWaveEx(objhandle, aMem, aLength, aSamplerate, aChannels, aCopy, aTakeOwnership);
 	}
@@ -2511,7 +2511,7 @@ pure @safe nothrow @nogc:
 		return WavStream_load(objhandle, aFilename);
 	}
 
-	public int loadMem(ubyte* aData, uint aDataLen, int aCopy = false, int aTakeOwnership = true)
+	public int loadMem(ubyte* aData, uint aDataLen, int aCopy = 0, int aTakeOwnership = 1)
 	{
 		return WavStream_loadMemEx(objhandle, aData, aDataLen, aCopy, aTakeOwnership);
 	}
