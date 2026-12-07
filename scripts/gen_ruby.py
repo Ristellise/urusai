@@ -108,7 +108,11 @@ fo.write('\n')
 fo.write('# OOP wrappers\n')
 
 def fix_default_param(defparam, classname):
-    """ 'fixes' default parameters from C to what python expectes """
+    """ 'fixes' default parameters from C to what Ruby/Fiddle expects """
+    if defparam == "true":
+        return "1"
+    if defparam == "false":
+        return "0"
     if (classname + '::') == defparam[0:len(classname)+2:]:
         return defparam[len(classname)+2::]
     if defparam[len(defparam)-1] == "f":
@@ -128,14 +132,14 @@ for x in soloud_codegen.soloud_type:
                     if z[0:len(x)+1] == x.upper()+'_':
                         s = str(soloud_codegen.soloud_enum[z])
                         fo.write('\t%s=%s\n'%(z[len(x)+1::], s))
-                fo.write('\tdef initialize(args)\n')
+                fo.write('\tdef initialize(*_args)\n')
                 fo.write('\t\t@objhandle = SoLoudImporter.%s_create()\n'%(x))
-                fo.write('\tend')
-                fo.write('\n')
+                fo.write('\tend\n')
                 fo.write('\tdef destroy()\n')
+                fo.write('\t\treturn if @objhandle.nil?\n')
                 fo.write('\t\tSoLoudImporter.%s_destroy(@objhandle)\n'%(x))
-                fo.write('\tend')
-                fo.write('\n')
+                fo.write('\t\t@objhandle = nil\n')
+                fo.write('\tend\n')
                 
                 first = False
             funcname = y[1][len(x)+1::]
@@ -170,7 +174,7 @@ for x in soloud_codegen.soloud_type:
                         else:
                             fo.write(', ')
                             if z[0] in SOLOUD_TYPES:
-                                fo.write(z[1] + '.objhandle')
+                                fo.write('(' + z[1] + ' ? ' + z[1] + '.objhandle : 0)')
                             else:
                                 fo.write(z[1])
                 fo.write(')\n')            

@@ -649,11 +649,13 @@ class Soloud
 	RESAMPLER_POINT=0
 	RESAMPLER_LINEAR=1
 	RESAMPLER_CATMULLROM=2
-	def initialize(args)
+	def initialize(*_args)
 		@objhandle = SoLoudImporter.Soloud_create()
 	end
 	def destroy()
+		return if @objhandle.nil?
 		SoLoudImporter.Soloud_destroy(@objhandle)
+		@objhandle = nil
 	end
 	def init(aFlags=CLIP_ROUNDOFF, aBackend=AUTO, aSamplerate=AUTO, aBufferSize=AUTO, aChannels=2)
 		SoLoudImporter.Soloud_initEx(@objhandle, aFlags, aBackend, aSamplerate, aBufferSize, aChannels)
@@ -695,19 +697,19 @@ class Soloud
 		SoLoudImporter.Soloud_getSpeakerPosition(@objhandle, aChannel, aX, aY, aZ)
 	end
 	def play(aSound, aVolume=-1.0, aPan=0.0, aPaused=0, aBus=0)
-		SoLoudImporter.Soloud_playEx(@objhandle, aSound.objhandle, aVolume, aPan, aPaused, aBus)
+		SoLoudImporter.Soloud_playEx(@objhandle, (aSound ? aSound.objhandle : 0), aVolume, aPan, aPaused, aBus)
 	end
 	def play_clocked(aSoundTime, aSound, aVolume=-1.0, aPan=0.0, aBus=0)
-		SoLoudImporter.Soloud_playClockedEx(@objhandle, aSoundTime, aSound.objhandle, aVolume, aPan, aBus)
+		SoLoudImporter.Soloud_playClockedEx(@objhandle, aSoundTime, (aSound ? aSound.objhandle : 0), aVolume, aPan, aBus)
 	end
 	def play_3d(aSound, aPosX, aPosY, aPosZ, aVelX=0.0, aVelY=0.0, aVelZ=0.0, aVolume=1.0, aPaused=0, aBus=0)
-		SoLoudImporter.Soloud_play3dEx(@objhandle, aSound.objhandle, aPosX, aPosY, aPosZ, aVelX, aVelY, aVelZ, aVolume, aPaused, aBus)
+		SoLoudImporter.Soloud_play3dEx(@objhandle, (aSound ? aSound.objhandle : 0), aPosX, aPosY, aPosZ, aVelX, aVelY, aVelZ, aVolume, aPaused, aBus)
 	end
 	def play_3d_clocked(aSoundTime, aSound, aPosX, aPosY, aPosZ, aVelX=0.0, aVelY=0.0, aVelZ=0.0, aVolume=1.0, aBus=0)
-		SoLoudImporter.Soloud_play3dClockedEx(@objhandle, aSoundTime, aSound.objhandle, aPosX, aPosY, aPosZ, aVelX, aVelY, aVelZ, aVolume, aBus)
+		SoLoudImporter.Soloud_play3dClockedEx(@objhandle, aSoundTime, (aSound ? aSound.objhandle : 0), aPosX, aPosY, aPosZ, aVelX, aVelY, aVelZ, aVolume, aBus)
 	end
 	def play_background(aSound, aVolume=-1.0, aPaused=0, aBus=0)
-		SoLoudImporter.Soloud_playBackgroundEx(@objhandle, aSound.objhandle, aVolume, aPaused, aBus)
+		SoLoudImporter.Soloud_playBackgroundEx(@objhandle, (aSound ? aSound.objhandle : 0), aVolume, aPaused, aBus)
 	end
 	def seek(aVoiceHandle, aSeconds)
 		SoLoudImporter.Soloud_seek(@objhandle, aVoiceHandle, aSeconds)
@@ -719,10 +721,10 @@ class Soloud
 		SoLoudImporter.Soloud_stopAll(@objhandle)
 	end
 	def stop_audio_source(aSound)
-		SoLoudImporter.Soloud_stopAudioSource(@objhandle, aSound.objhandle)
+		SoLoudImporter.Soloud_stopAudioSource(@objhandle, (aSound ? aSound.objhandle : 0))
 	end
 	def count_audio_source(aSound)
-		SoLoudImporter.Soloud_countAudioSource(@objhandle, aSound.objhandle)
+		SoLoudImporter.Soloud_countAudioSource(@objhandle, (aSound ? aSound.objhandle : 0))
 	end
 	def set_filter_parameter(aVoiceHandle, aFilterId, aAttributeId, aValue)
 		SoLoudImporter.Soloud_setFilterParameter(@objhandle, aVoiceHandle, aFilterId, aAttributeId, aValue)
@@ -878,7 +880,7 @@ class Soloud
 		SoLoudImporter.Soloud_oscillateGlobalVolume(@objhandle, aFrom, aTo, aTime)
 	end
 	def set_global_filter(aFilterId, aFilter)
-		SoLoudImporter.Soloud_setGlobalFilter(@objhandle, aFilterId, aFilter.objhandle)
+		SoLoudImporter.Soloud_setGlobalFilter(@objhandle, aFilterId, (aFilter ? aFilter.objhandle : 0))
 	end
 	def set_visualization_enable(aEnable)
 		SoLoudImporter.Soloud_setVisualizationEnable(@objhandle, aEnable)
@@ -966,11 +968,13 @@ end
 class Ay
 	@objhandle=nil
 	attr_accessor :objhandle
-	def initialize(args)
+	def initialize(*_args)
 		@objhandle = SoLoudImporter.Ay_create()
 	end
 	def destroy()
+		return if @objhandle.nil?
 		SoLoudImporter.Ay_destroy(@objhandle)
+		@objhandle = nil
 	end
 	def set_volume(aVolume)
 		SoLoudImporter.Ay_setVolume(@objhandle, aVolume)
@@ -997,10 +1001,10 @@ class Ay
 		SoLoudImporter.Ay_set3dDistanceDelay(@objhandle, aDistanceDelay)
 	end
 	def set_3d_collider(aCollider, aUserData=0)
-		SoLoudImporter.Ay_set3dColliderEx(@objhandle, aCollider.objhandle, aUserData)
+		SoLoudImporter.Ay_set3dColliderEx(@objhandle, (aCollider ? aCollider.objhandle : 0), aUserData)
 	end
 	def set_3d_attenuator(aAttenuator)
-		SoLoudImporter.Ay_set3dAttenuator(@objhandle, aAttenuator.objhandle)
+		SoLoudImporter.Ay_set3dAttenuator(@objhandle, (aAttenuator ? aAttenuator.objhandle : 0))
 	end
 	def set_inaudible_behavior(aMustTick, aKill)
 		SoLoudImporter.Ay_setInaudibleBehavior(@objhandle, aMustTick, aKill)
@@ -1012,7 +1016,7 @@ class Ay
 		SoLoudImporter.Ay_getLoopPoint(@objhandle)
 	end
 	def set_filter(aFilterId, aFilter)
-		SoLoudImporter.Ay_setFilter(@objhandle, aFilterId, aFilter.objhandle)
+		SoLoudImporter.Ay_setFilter(@objhandle, aFilterId, (aFilter ? aFilter.objhandle : 0))
 	end
 	def stop()
 		SoLoudImporter.Ay_stop(@objhandle)
@@ -1024,11 +1028,13 @@ class BassboostFilter
 	attr_accessor :objhandle
 	WET=0
 	BOOST=1
-	def initialize(args)
+	def initialize(*_args)
 		@objhandle = SoLoudImporter.BassboostFilter_create()
 	end
 	def destroy()
+		return if @objhandle.nil?
 		SoLoudImporter.BassboostFilter_destroy(@objhandle)
+		@objhandle = nil
 	end
 	def get_param_count()
 		SoLoudImporter.BassboostFilter_getParamCount(@objhandle)
@@ -1060,11 +1066,13 @@ class BiquadResonantFilter
 	TYPE=1
 	FREQUENCY=2
 	RESONANCE=3
-	def initialize(args)
+	def initialize(*_args)
 		@objhandle = SoLoudImporter.BiquadResonantFilter_create()
 	end
 	def destroy()
+		return if @objhandle.nil?
 		SoLoudImporter.BiquadResonantFilter_destroy(@objhandle)
+		@objhandle = nil
 	end
 	def get_param_count()
 		SoLoudImporter.BiquadResonantFilter_getParamCount(@objhandle)
@@ -1089,26 +1097,28 @@ end
 class Bus
 	@objhandle=nil
 	attr_accessor :objhandle
-	def initialize(args)
+	def initialize(*_args)
 		@objhandle = SoLoudImporter.Bus_create()
 	end
 	def destroy()
+		return if @objhandle.nil?
 		SoLoudImporter.Bus_destroy(@objhandle)
+		@objhandle = nil
 	end
 	def set_filter(aFilterId, aFilter)
-		SoLoudImporter.Bus_setFilter(@objhandle, aFilterId, aFilter.objhandle)
+		SoLoudImporter.Bus_setFilter(@objhandle, aFilterId, (aFilter ? aFilter.objhandle : 0))
 	end
 	def play(aSound, aVolume=1.0, aPan=0.0, aPaused=0)
-		SoLoudImporter.Bus_playEx(@objhandle, aSound.objhandle, aVolume, aPan, aPaused)
+		SoLoudImporter.Bus_playEx(@objhandle, (aSound ? aSound.objhandle : 0), aVolume, aPan, aPaused)
 	end
 	def play_clocked(aSoundTime, aSound, aVolume=1.0, aPan=0.0)
-		SoLoudImporter.Bus_playClockedEx(@objhandle, aSoundTime, aSound.objhandle, aVolume, aPan)
+		SoLoudImporter.Bus_playClockedEx(@objhandle, aSoundTime, (aSound ? aSound.objhandle : 0), aVolume, aPan)
 	end
 	def play_3d(aSound, aPosX, aPosY, aPosZ, aVelX=0.0, aVelY=0.0, aVelZ=0.0, aVolume=1.0, aPaused=0)
-		SoLoudImporter.Bus_play3dEx(@objhandle, aSound.objhandle, aPosX, aPosY, aPosZ, aVelX, aVelY, aVelZ, aVolume, aPaused)
+		SoLoudImporter.Bus_play3dEx(@objhandle, (aSound ? aSound.objhandle : 0), aPosX, aPosY, aPosZ, aVelX, aVelY, aVelZ, aVolume, aPaused)
 	end
 	def play_3d_clocked(aSoundTime, aSound, aPosX, aPosY, aPosZ, aVelX=0.0, aVelY=0.0, aVelZ=0.0, aVolume=1.0)
-		SoLoudImporter.Bus_play3dClockedEx(@objhandle, aSoundTime, aSound.objhandle, aPosX, aPosY, aPosZ, aVelX, aVelY, aVelZ, aVolume)
+		SoLoudImporter.Bus_play3dClockedEx(@objhandle, aSoundTime, (aSound ? aSound.objhandle : 0), aPosX, aPosY, aPosZ, aVelX, aVelY, aVelZ, aVolume)
 	end
 	def set_channels(aChannels)
 		SoLoudImporter.Bus_setChannels(@objhandle, aChannels)
@@ -1162,10 +1172,10 @@ class Bus
 		SoLoudImporter.Bus_set3dDistanceDelay(@objhandle, aDistanceDelay)
 	end
 	def set_3d_collider(aCollider, aUserData=0)
-		SoLoudImporter.Bus_set3dColliderEx(@objhandle, aCollider.objhandle, aUserData)
+		SoLoudImporter.Bus_set3dColliderEx(@objhandle, (aCollider ? aCollider.objhandle : 0), aUserData)
 	end
 	def set_3d_attenuator(aAttenuator)
-		SoLoudImporter.Bus_set3dAttenuator(@objhandle, aAttenuator.objhandle)
+		SoLoudImporter.Bus_set3dAttenuator(@objhandle, (aAttenuator ? aAttenuator.objhandle : 0))
 	end
 	def set_inaudible_behavior(aMustTick, aKill)
 		SoLoudImporter.Bus_setInaudibleBehavior(@objhandle, aMustTick, aKill)
@@ -1184,11 +1194,13 @@ end
 class DCRemovalFilter
 	@objhandle=nil
 	attr_accessor :objhandle
-	def initialize(args)
+	def initialize(*_args)
 		@objhandle = SoLoudImporter.DCRemovalFilter_create()
 	end
 	def destroy()
+		return if @objhandle.nil?
 		SoLoudImporter.DCRemovalFilter_destroy(@objhandle)
+		@objhandle = nil
 	end
 	def set_params(aLength=0.1)
 		SoLoudImporter.DCRemovalFilter_setParamsEx(@objhandle, aLength)
@@ -1217,11 +1229,13 @@ class EchoFilter
 	DELAY=1
 	DECAY=2
 	FILTER=3
-	def initialize(args)
+	def initialize(*_args)
 		@objhandle = SoLoudImporter.EchoFilter_create()
 	end
 	def destroy()
+		return if @objhandle.nil?
 		SoLoudImporter.EchoFilter_destroy(@objhandle)
+		@objhandle = nil
 	end
 	def get_param_count()
 		SoLoudImporter.EchoFilter_getParamCount(@objhandle)
@@ -1246,11 +1260,13 @@ end
 class FFTFilter
 	@objhandle=nil
 	attr_accessor :objhandle
-	def initialize(args)
+	def initialize(*_args)
 		@objhandle = SoLoudImporter.FFTFilter_create()
 	end
 	def destroy()
+		return if @objhandle.nil?
 		SoLoudImporter.FFTFilter_destroy(@objhandle)
+		@objhandle = nil
 	end
 	def get_param_count()
 		SoLoudImporter.FFTFilter_getParamCount(@objhandle)
@@ -1275,11 +1291,13 @@ class FlangerFilter
 	WET=0
 	DELAY=1
 	FREQ=2
-	def initialize(args)
+	def initialize(*_args)
 		@objhandle = SoLoudImporter.FlangerFilter_create()
 	end
 	def destroy()
+		return if @objhandle.nil?
 		SoLoudImporter.FlangerFilter_destroy(@objhandle)
+		@objhandle = nil
 	end
 	def get_param_count()
 		SoLoudImporter.FlangerFilter_getParamCount(@objhandle)
@@ -1309,11 +1327,13 @@ class FreeverbFilter
 	ROOMSIZE=2
 	DAMP=3
 	WIDTH=4
-	def initialize(args)
+	def initialize(*_args)
 		@objhandle = SoLoudImporter.FreeverbFilter_create()
 	end
 	def destroy()
+		return if @objhandle.nil?
 		SoLoudImporter.FreeverbFilter_destroy(@objhandle)
+		@objhandle = nil
 	end
 	def get_param_count()
 		SoLoudImporter.FreeverbFilter_getParamCount(@objhandle)
@@ -1341,11 +1361,13 @@ class LofiFilter
 	WET=0
 	SAMPLERATE=1
 	BITDEPTH=2
-	def initialize(args)
+	def initialize(*_args)
 		@objhandle = SoLoudImporter.LofiFilter_create()
 	end
 	def destroy()
+		return if @objhandle.nil?
 		SoLoudImporter.LofiFilter_destroy(@objhandle)
+		@objhandle = nil
 	end
 	def get_param_count()
 		SoLoudImporter.LofiFilter_getParamCount(@objhandle)
@@ -1370,11 +1392,13 @@ end
 class Monotone
 	@objhandle=nil
 	attr_accessor :objhandle
-	def initialize(args)
+	def initialize(*_args)
 		@objhandle = SoLoudImporter.Monotone_create()
 	end
 	def destroy()
+		return if @objhandle.nil?
 		SoLoudImporter.Monotone_destroy(@objhandle)
+		@objhandle = nil
 	end
 	def set_params(aHardwareChannels, aWaveform=Soloud::WAVE_SQUARE)
 		SoLoudImporter.Monotone_setParamsEx(@objhandle, aHardwareChannels, aWaveform)
@@ -1382,7 +1406,7 @@ class Monotone
 	def load(aFilename)
 		SoLoudImporter.Monotone_load(@objhandle, aFilename)
 	end
-	def load_mem(aMem, aLength, aCopy=false, aTakeOwnership=true)
+	def load_mem(aMem, aLength, aCopy=0, aTakeOwnership=1)
 		SoLoudImporter.Monotone_loadMemEx(@objhandle, aMem, aLength, aCopy, aTakeOwnership)
 	end
 	def load_file(aFile)
@@ -1413,10 +1437,10 @@ class Monotone
 		SoLoudImporter.Monotone_set3dDistanceDelay(@objhandle, aDistanceDelay)
 	end
 	def set_3d_collider(aCollider, aUserData=0)
-		SoLoudImporter.Monotone_set3dColliderEx(@objhandle, aCollider.objhandle, aUserData)
+		SoLoudImporter.Monotone_set3dColliderEx(@objhandle, (aCollider ? aCollider.objhandle : 0), aUserData)
 	end
 	def set_3d_attenuator(aAttenuator)
-		SoLoudImporter.Monotone_set3dAttenuator(@objhandle, aAttenuator.objhandle)
+		SoLoudImporter.Monotone_set3dAttenuator(@objhandle, (aAttenuator ? aAttenuator.objhandle : 0))
 	end
 	def set_inaudible_behavior(aMustTick, aKill)
 		SoLoudImporter.Monotone_setInaudibleBehavior(@objhandle, aMustTick, aKill)
@@ -1428,7 +1452,7 @@ class Monotone
 		SoLoudImporter.Monotone_getLoopPoint(@objhandle)
 	end
 	def set_filter(aFilterId, aFilter)
-		SoLoudImporter.Monotone_setFilter(@objhandle, aFilterId, aFilter.objhandle)
+		SoLoudImporter.Monotone_setFilter(@objhandle, aFilterId, (aFilter ? aFilter.objhandle : 0))
 	end
 	def stop()
 		SoLoudImporter.Monotone_stop(@objhandle)
@@ -1442,11 +1466,13 @@ class Noise
 	PINK=1
 	BROWNISH=2
 	BLUEISH=3
-	def initialize(args)
+	def initialize(*_args)
 		@objhandle = SoLoudImporter.Noise_create()
 	end
 	def destroy()
+		return if @objhandle.nil?
 		SoLoudImporter.Noise_destroy(@objhandle)
+		@objhandle = nil
 	end
 	def set_octave_scale(aOct0, aOct1, aOct2, aOct3, aOct4, aOct5, aOct6, aOct7, aOct8, aOct9)
 		SoLoudImporter.Noise_setOctaveScale(@objhandle, aOct0, aOct1, aOct2, aOct3, aOct4, aOct5, aOct6, aOct7, aOct8, aOct9)
@@ -1479,10 +1505,10 @@ class Noise
 		SoLoudImporter.Noise_set3dDistanceDelay(@objhandle, aDistanceDelay)
 	end
 	def set_3d_collider(aCollider, aUserData=0)
-		SoLoudImporter.Noise_set3dColliderEx(@objhandle, aCollider.objhandle, aUserData)
+		SoLoudImporter.Noise_set3dColliderEx(@objhandle, (aCollider ? aCollider.objhandle : 0), aUserData)
 	end
 	def set_3d_attenuator(aAttenuator)
-		SoLoudImporter.Noise_set3dAttenuator(@objhandle, aAttenuator.objhandle)
+		SoLoudImporter.Noise_set3dAttenuator(@objhandle, (aAttenuator ? aAttenuator.objhandle : 0))
 	end
 	def set_inaudible_behavior(aMustTick, aKill)
 		SoLoudImporter.Noise_setInaudibleBehavior(@objhandle, aMustTick, aKill)
@@ -1494,7 +1520,7 @@ class Noise
 		SoLoudImporter.Noise_getLoopPoint(@objhandle)
 	end
 	def set_filter(aFilterId, aFilter)
-		SoLoudImporter.Noise_setFilter(@objhandle, aFilterId, aFilter.objhandle)
+		SoLoudImporter.Noise_setFilter(@objhandle, aFilterId, (aFilter ? aFilter.objhandle : 0))
 	end
 	def stop()
 		SoLoudImporter.Noise_stop(@objhandle)
@@ -1504,16 +1530,18 @@ end
 class Openmpt
 	@objhandle=nil
 	attr_accessor :objhandle
-	def initialize(args)
+	def initialize(*_args)
 		@objhandle = SoLoudImporter.Openmpt_create()
 	end
 	def destroy()
+		return if @objhandle.nil?
 		SoLoudImporter.Openmpt_destroy(@objhandle)
+		@objhandle = nil
 	end
 	def load(aFilename)
 		SoLoudImporter.Openmpt_load(@objhandle, aFilename)
 	end
-	def load_mem(aMem, aLength, aCopy=false, aTakeOwnership=true)
+	def load_mem(aMem, aLength, aCopy=0, aTakeOwnership=1)
 		SoLoudImporter.Openmpt_loadMemEx(@objhandle, aMem, aLength, aCopy, aTakeOwnership)
 	end
 	def load_file(aFile)
@@ -1544,10 +1572,10 @@ class Openmpt
 		SoLoudImporter.Openmpt_set3dDistanceDelay(@objhandle, aDistanceDelay)
 	end
 	def set_3d_collider(aCollider, aUserData=0)
-		SoLoudImporter.Openmpt_set3dColliderEx(@objhandle, aCollider.objhandle, aUserData)
+		SoLoudImporter.Openmpt_set3dColliderEx(@objhandle, (aCollider ? aCollider.objhandle : 0), aUserData)
 	end
 	def set_3d_attenuator(aAttenuator)
-		SoLoudImporter.Openmpt_set3dAttenuator(@objhandle, aAttenuator.objhandle)
+		SoLoudImporter.Openmpt_set3dAttenuator(@objhandle, (aAttenuator ? aAttenuator.objhandle : 0))
 	end
 	def set_inaudible_behavior(aMustTick, aKill)
 		SoLoudImporter.Openmpt_setInaudibleBehavior(@objhandle, aMustTick, aKill)
@@ -1559,7 +1587,7 @@ class Openmpt
 		SoLoudImporter.Openmpt_getLoopPoint(@objhandle)
 	end
 	def set_filter(aFilterId, aFilter)
-		SoLoudImporter.Openmpt_setFilter(@objhandle, aFilterId, aFilter.objhandle)
+		SoLoudImporter.Openmpt_setFilter(@objhandle, aFilterId, (aFilter ? aFilter.objhandle : 0))
 	end
 	def stop()
 		SoLoudImporter.Openmpt_stop(@objhandle)
@@ -1569,23 +1597,25 @@ end
 class Queue
 	@objhandle=nil
 	attr_accessor :objhandle
-	def initialize(args)
+	def initialize(*_args)
 		@objhandle = SoLoudImporter.Queue_create()
 	end
 	def destroy()
+		return if @objhandle.nil?
 		SoLoudImporter.Queue_destroy(@objhandle)
+		@objhandle = nil
 	end
 	def play(aSound)
-		SoLoudImporter.Queue_play(@objhandle, aSound.objhandle)
+		SoLoudImporter.Queue_play(@objhandle, (aSound ? aSound.objhandle : 0))
 	end
 	def get_queue_count()
 		SoLoudImporter.Queue_getQueueCount(@objhandle)
 	end
 	def is_currently_playing(aSound)
-		SoLoudImporter.Queue_isCurrentlyPlaying(@objhandle, aSound.objhandle)
+		SoLoudImporter.Queue_isCurrentlyPlaying(@objhandle, (aSound ? aSound.objhandle : 0))
 	end
 	def set_params_from_audio_source(aSound)
-		SoLoudImporter.Queue_setParamsFromAudioSource(@objhandle, aSound.objhandle)
+		SoLoudImporter.Queue_setParamsFromAudioSource(@objhandle, (aSound ? aSound.objhandle : 0))
 	end
 	def set_params(aSamplerate, aChannels=2)
 		SoLoudImporter.Queue_setParamsEx(@objhandle, aSamplerate, aChannels)
@@ -1615,10 +1645,10 @@ class Queue
 		SoLoudImporter.Queue_set3dDistanceDelay(@objhandle, aDistanceDelay)
 	end
 	def set_3d_collider(aCollider, aUserData=0)
-		SoLoudImporter.Queue_set3dColliderEx(@objhandle, aCollider.objhandle, aUserData)
+		SoLoudImporter.Queue_set3dColliderEx(@objhandle, (aCollider ? aCollider.objhandle : 0), aUserData)
 	end
 	def set_3d_attenuator(aAttenuator)
-		SoLoudImporter.Queue_set3dAttenuator(@objhandle, aAttenuator.objhandle)
+		SoLoudImporter.Queue_set3dAttenuator(@objhandle, (aAttenuator ? aAttenuator.objhandle : 0))
 	end
 	def set_inaudible_behavior(aMustTick, aKill)
 		SoLoudImporter.Queue_setInaudibleBehavior(@objhandle, aMustTick, aKill)
@@ -1630,7 +1660,7 @@ class Queue
 		SoLoudImporter.Queue_getLoopPoint(@objhandle)
 	end
 	def set_filter(aFilterId, aFilter)
-		SoLoudImporter.Queue_setFilter(@objhandle, aFilterId, aFilter.objhandle)
+		SoLoudImporter.Queue_setFilter(@objhandle, aFilterId, (aFilter ? aFilter.objhandle : 0))
 	end
 	def stop()
 		SoLoudImporter.Queue_stop(@objhandle)
@@ -1643,11 +1673,13 @@ class RobotizeFilter
 	WET=0
 	FREQ=1
 	WAVE=2
-	def initialize(args)
+	def initialize(*_args)
 		@objhandle = SoLoudImporter.RobotizeFilter_create()
 	end
 	def destroy()
+		return if @objhandle.nil?
 		SoLoudImporter.RobotizeFilter_destroy(@objhandle)
+		@objhandle = nil
 	end
 	def get_param_count()
 		SoLoudImporter.RobotizeFilter_getParamCount(@objhandle)
@@ -1679,11 +1711,13 @@ class Sfxr
 	HURT=4
 	JUMP=5
 	BLIP=6
-	def initialize(args)
+	def initialize(*_args)
 		@objhandle = SoLoudImporter.Sfxr_create()
 	end
 	def destroy()
+		return if @objhandle.nil?
 		SoLoudImporter.Sfxr_destroy(@objhandle)
+		@objhandle = nil
 	end
 	def reset_params()
 		SoLoudImporter.Sfxr_resetParams(@objhandle)
@@ -1691,7 +1725,7 @@ class Sfxr
 	def load_params(aFilename)
 		SoLoudImporter.Sfxr_loadParams(@objhandle, aFilename)
 	end
-	def load_params_mem(aMem, aLength, aCopy=false, aTakeOwnership=true)
+	def load_params_mem(aMem, aLength, aCopy=0, aTakeOwnership=1)
 		SoLoudImporter.Sfxr_loadParamsMemEx(@objhandle, aMem, aLength, aCopy, aTakeOwnership)
 	end
 	def load_params_file(aFile)
@@ -1725,10 +1759,10 @@ class Sfxr
 		SoLoudImporter.Sfxr_set3dDistanceDelay(@objhandle, aDistanceDelay)
 	end
 	def set_3d_collider(aCollider, aUserData=0)
-		SoLoudImporter.Sfxr_set3dColliderEx(@objhandle, aCollider.objhandle, aUserData)
+		SoLoudImporter.Sfxr_set3dColliderEx(@objhandle, (aCollider ? aCollider.objhandle : 0), aUserData)
 	end
 	def set_3d_attenuator(aAttenuator)
-		SoLoudImporter.Sfxr_set3dAttenuator(@objhandle, aAttenuator.objhandle)
+		SoLoudImporter.Sfxr_set3dAttenuator(@objhandle, (aAttenuator ? aAttenuator.objhandle : 0))
 	end
 	def set_inaudible_behavior(aMustTick, aKill)
 		SoLoudImporter.Sfxr_setInaudibleBehavior(@objhandle, aMustTick, aKill)
@@ -1740,7 +1774,7 @@ class Sfxr
 		SoLoudImporter.Sfxr_getLoopPoint(@objhandle)
 	end
 	def set_filter(aFilterId, aFilter)
-		SoLoudImporter.Sfxr_setFilter(@objhandle, aFilterId, aFilter.objhandle)
+		SoLoudImporter.Sfxr_setFilter(@objhandle, aFilterId, (aFilter ? aFilter.objhandle : 0))
 	end
 	def stop()
 		SoLoudImporter.Sfxr_stop(@objhandle)
@@ -1757,11 +1791,13 @@ class Speech
 	KW_PULSE=4
 	KW_NOISE=5
 	KW_WARBLE=6
-	def initialize(args)
+	def initialize(*_args)
 		@objhandle = SoLoudImporter.Speech_create()
 	end
 	def destroy()
+		return if @objhandle.nil?
 		SoLoudImporter.Speech_destroy(@objhandle)
+		@objhandle = nil
 	end
 	def set_text(aText)
 		SoLoudImporter.Speech_setText(@objhandle, aText)
@@ -1794,10 +1830,10 @@ class Speech
 		SoLoudImporter.Speech_set3dDistanceDelay(@objhandle, aDistanceDelay)
 	end
 	def set_3d_collider(aCollider, aUserData=0)
-		SoLoudImporter.Speech_set3dColliderEx(@objhandle, aCollider.objhandle, aUserData)
+		SoLoudImporter.Speech_set3dColliderEx(@objhandle, (aCollider ? aCollider.objhandle : 0), aUserData)
 	end
 	def set_3d_attenuator(aAttenuator)
-		SoLoudImporter.Speech_set3dAttenuator(@objhandle, aAttenuator.objhandle)
+		SoLoudImporter.Speech_set3dAttenuator(@objhandle, (aAttenuator ? aAttenuator.objhandle : 0))
 	end
 	def set_inaudible_behavior(aMustTick, aKill)
 		SoLoudImporter.Speech_setInaudibleBehavior(@objhandle, aMustTick, aKill)
@@ -1809,7 +1845,7 @@ class Speech
 		SoLoudImporter.Speech_getLoopPoint(@objhandle)
 	end
 	def set_filter(aFilterId, aFilter)
-		SoLoudImporter.Speech_setFilter(@objhandle, aFilterId, aFilter.objhandle)
+		SoLoudImporter.Speech_setFilter(@objhandle, aFilterId, (aFilter ? aFilter.objhandle : 0))
 	end
 	def stop()
 		SoLoudImporter.Speech_stop(@objhandle)
@@ -1819,16 +1855,18 @@ end
 class TedSid
 	@objhandle=nil
 	attr_accessor :objhandle
-	def initialize(args)
+	def initialize(*_args)
 		@objhandle = SoLoudImporter.TedSid_create()
 	end
 	def destroy()
+		return if @objhandle.nil?
 		SoLoudImporter.TedSid_destroy(@objhandle)
+		@objhandle = nil
 	end
 	def load(aFilename)
 		SoLoudImporter.TedSid_load(@objhandle, aFilename)
 	end
-	def load_mem(aMem, aLength, aCopy=false, aTakeOwnership=true)
+	def load_mem(aMem, aLength, aCopy=0, aTakeOwnership=1)
 		SoLoudImporter.TedSid_loadMemEx(@objhandle, aMem, aLength, aCopy, aTakeOwnership)
 	end
 	def load_file(aFile)
@@ -1859,10 +1897,10 @@ class TedSid
 		SoLoudImporter.TedSid_set3dDistanceDelay(@objhandle, aDistanceDelay)
 	end
 	def set_3d_collider(aCollider, aUserData=0)
-		SoLoudImporter.TedSid_set3dColliderEx(@objhandle, aCollider.objhandle, aUserData)
+		SoLoudImporter.TedSid_set3dColliderEx(@objhandle, (aCollider ? aCollider.objhandle : 0), aUserData)
 	end
 	def set_3d_attenuator(aAttenuator)
-		SoLoudImporter.TedSid_set3dAttenuator(@objhandle, aAttenuator.objhandle)
+		SoLoudImporter.TedSid_set3dAttenuator(@objhandle, (aAttenuator ? aAttenuator.objhandle : 0))
 	end
 	def set_inaudible_behavior(aMustTick, aKill)
 		SoLoudImporter.TedSid_setInaudibleBehavior(@objhandle, aMustTick, aKill)
@@ -1874,7 +1912,7 @@ class TedSid
 		SoLoudImporter.TedSid_getLoopPoint(@objhandle)
 	end
 	def set_filter(aFilterId, aFilter)
-		SoLoudImporter.TedSid_setFilter(@objhandle, aFilterId, aFilter.objhandle)
+		SoLoudImporter.TedSid_setFilter(@objhandle, aFilterId, (aFilter ? aFilter.objhandle : 0))
 	end
 	def stop()
 		SoLoudImporter.TedSid_stop(@objhandle)
@@ -1891,11 +1929,13 @@ class Vic
 	SOPRANO=2
 	NOISE=3
 	MAX_REGS=4
-	def initialize(args)
+	def initialize(*_args)
 		@objhandle = SoLoudImporter.Vic_create()
 	end
 	def destroy()
+		return if @objhandle.nil?
 		SoLoudImporter.Vic_destroy(@objhandle)
+		@objhandle = nil
 	end
 	def set_model(model)
 		SoLoudImporter.Vic_setModel(@objhandle, model)
@@ -1934,10 +1974,10 @@ class Vic
 		SoLoudImporter.Vic_set3dDistanceDelay(@objhandle, aDistanceDelay)
 	end
 	def set_3d_collider(aCollider, aUserData=0)
-		SoLoudImporter.Vic_set3dColliderEx(@objhandle, aCollider.objhandle, aUserData)
+		SoLoudImporter.Vic_set3dColliderEx(@objhandle, (aCollider ? aCollider.objhandle : 0), aUserData)
 	end
 	def set_3d_attenuator(aAttenuator)
-		SoLoudImporter.Vic_set3dAttenuator(@objhandle, aAttenuator.objhandle)
+		SoLoudImporter.Vic_set3dAttenuator(@objhandle, (aAttenuator ? aAttenuator.objhandle : 0))
 	end
 	def set_inaudible_behavior(aMustTick, aKill)
 		SoLoudImporter.Vic_setInaudibleBehavior(@objhandle, aMustTick, aKill)
@@ -1949,7 +1989,7 @@ class Vic
 		SoLoudImporter.Vic_getLoopPoint(@objhandle)
 	end
 	def set_filter(aFilterId, aFilter)
-		SoLoudImporter.Vic_setFilter(@objhandle, aFilterId, aFilter.objhandle)
+		SoLoudImporter.Vic_setFilter(@objhandle, aFilterId, (aFilter ? aFilter.objhandle : 0))
 	end
 	def stop()
 		SoLoudImporter.Vic_stop(@objhandle)
@@ -1959,11 +1999,13 @@ end
 class Vizsn
 	@objhandle=nil
 	attr_accessor :objhandle
-	def initialize(args)
+	def initialize(*_args)
 		@objhandle = SoLoudImporter.Vizsn_create()
 	end
 	def destroy()
+		return if @objhandle.nil?
 		SoLoudImporter.Vizsn_destroy(@objhandle)
+		@objhandle = nil
 	end
 	def set_text(aText)
 		SoLoudImporter.Vizsn_setText(@objhandle, aText)
@@ -1993,10 +2035,10 @@ class Vizsn
 		SoLoudImporter.Vizsn_set3dDistanceDelay(@objhandle, aDistanceDelay)
 	end
 	def set_3d_collider(aCollider, aUserData=0)
-		SoLoudImporter.Vizsn_set3dColliderEx(@objhandle, aCollider.objhandle, aUserData)
+		SoLoudImporter.Vizsn_set3dColliderEx(@objhandle, (aCollider ? aCollider.objhandle : 0), aUserData)
 	end
 	def set_3d_attenuator(aAttenuator)
-		SoLoudImporter.Vizsn_set3dAttenuator(@objhandle, aAttenuator.objhandle)
+		SoLoudImporter.Vizsn_set3dAttenuator(@objhandle, (aAttenuator ? aAttenuator.objhandle : 0))
 	end
 	def set_inaudible_behavior(aMustTick, aKill)
 		SoLoudImporter.Vizsn_setInaudibleBehavior(@objhandle, aMustTick, aKill)
@@ -2008,7 +2050,7 @@ class Vizsn
 		SoLoudImporter.Vizsn_getLoopPoint(@objhandle)
 	end
 	def set_filter(aFilterId, aFilter)
-		SoLoudImporter.Vizsn_setFilter(@objhandle, aFilterId, aFilter.objhandle)
+		SoLoudImporter.Vizsn_setFilter(@objhandle, aFilterId, (aFilter ? aFilter.objhandle : 0))
 	end
 	def stop()
 		SoLoudImporter.Vizsn_stop(@objhandle)
@@ -2018,16 +2060,18 @@ end
 class Wav
 	@objhandle=nil
 	attr_accessor :objhandle
-	def initialize(args)
+	def initialize(*_args)
 		@objhandle = SoLoudImporter.Wav_create()
 	end
 	def destroy()
+		return if @objhandle.nil?
 		SoLoudImporter.Wav_destroy(@objhandle)
+		@objhandle = nil
 	end
 	def load(aFilename)
 		SoLoudImporter.Wav_load(@objhandle, aFilename)
 	end
-	def load_mem(aMem, aLength, aCopy=false, aTakeOwnership=true)
+	def load_mem(aMem, aLength, aCopy=0, aTakeOwnership=1)
 		SoLoudImporter.Wav_loadMemEx(@objhandle, aMem, aLength, aCopy, aTakeOwnership)
 	end
 	def load_file(aFile)
@@ -2039,7 +2083,7 @@ class Wav
 	def load_raw_wave16(aMem, aLength, aSamplerate=44100.0, aChannels=1)
 		SoLoudImporter.Wav_loadRawWave16Ex(@objhandle, aMem, aLength, aSamplerate, aChannels)
 	end
-	def load_raw_wave(aMem, aLength, aSamplerate=44100.0, aChannels=1, aCopy=false, aTakeOwnership=true)
+	def load_raw_wave(aMem, aLength, aSamplerate=44100.0, aChannels=1, aCopy=0, aTakeOwnership=1)
 		SoLoudImporter.Wav_loadRawWaveEx(@objhandle, aMem, aLength, aSamplerate, aChannels, aCopy, aTakeOwnership)
 	end
 	def get_length()
@@ -2070,10 +2114,10 @@ class Wav
 		SoLoudImporter.Wav_set3dDistanceDelay(@objhandle, aDistanceDelay)
 	end
 	def set_3d_collider(aCollider, aUserData=0)
-		SoLoudImporter.Wav_set3dColliderEx(@objhandle, aCollider.objhandle, aUserData)
+		SoLoudImporter.Wav_set3dColliderEx(@objhandle, (aCollider ? aCollider.objhandle : 0), aUserData)
 	end
 	def set_3d_attenuator(aAttenuator)
-		SoLoudImporter.Wav_set3dAttenuator(@objhandle, aAttenuator.objhandle)
+		SoLoudImporter.Wav_set3dAttenuator(@objhandle, (aAttenuator ? aAttenuator.objhandle : 0))
 	end
 	def set_inaudible_behavior(aMustTick, aKill)
 		SoLoudImporter.Wav_setInaudibleBehavior(@objhandle, aMustTick, aKill)
@@ -2085,7 +2129,7 @@ class Wav
 		SoLoudImporter.Wav_getLoopPoint(@objhandle)
 	end
 	def set_filter(aFilterId, aFilter)
-		SoLoudImporter.Wav_setFilter(@objhandle, aFilterId, aFilter.objhandle)
+		SoLoudImporter.Wav_setFilter(@objhandle, aFilterId, (aFilter ? aFilter.objhandle : 0))
 	end
 	def stop()
 		SoLoudImporter.Wav_stop(@objhandle)
@@ -2097,11 +2141,13 @@ class WaveShaperFilter
 	attr_accessor :objhandle
 	WET=0
 	AMOUNT=1
-	def initialize(args)
+	def initialize(*_args)
 		@objhandle = SoLoudImporter.WaveShaperFilter_create()
 	end
 	def destroy()
+		return if @objhandle.nil?
 		SoLoudImporter.WaveShaperFilter_destroy(@objhandle)
+		@objhandle = nil
 	end
 	def set_params(aAmount)
 		SoLoudImporter.WaveShaperFilter_setParams(@objhandle, aAmount)
@@ -2126,16 +2172,18 @@ end
 class WavStream
 	@objhandle=nil
 	attr_accessor :objhandle
-	def initialize(args)
+	def initialize(*_args)
 		@objhandle = SoLoudImporter.WavStream_create()
 	end
 	def destroy()
+		return if @objhandle.nil?
 		SoLoudImporter.WavStream_destroy(@objhandle)
+		@objhandle = nil
 	end
 	def load(aFilename)
 		SoLoudImporter.WavStream_load(@objhandle, aFilename)
 	end
-	def load_mem(aData, aDataLen, aCopy=false, aTakeOwnership=true)
+	def load_mem(aData, aDataLen, aCopy=0, aTakeOwnership=1)
 		SoLoudImporter.WavStream_loadMemEx(@objhandle, aData, aDataLen, aCopy, aTakeOwnership)
 	end
 	def load_to_mem(aFilename)
@@ -2175,10 +2223,10 @@ class WavStream
 		SoLoudImporter.WavStream_set3dDistanceDelay(@objhandle, aDistanceDelay)
 	end
 	def set_3d_collider(aCollider, aUserData=0)
-		SoLoudImporter.WavStream_set3dColliderEx(@objhandle, aCollider.objhandle, aUserData)
+		SoLoudImporter.WavStream_set3dColliderEx(@objhandle, (aCollider ? aCollider.objhandle : 0), aUserData)
 	end
 	def set_3d_attenuator(aAttenuator)
-		SoLoudImporter.WavStream_set3dAttenuator(@objhandle, aAttenuator.objhandle)
+		SoLoudImporter.WavStream_set3dAttenuator(@objhandle, (aAttenuator ? aAttenuator.objhandle : 0))
 	end
 	def set_inaudible_behavior(aMustTick, aKill)
 		SoLoudImporter.WavStream_setInaudibleBehavior(@objhandle, aMustTick, aKill)
@@ -2190,7 +2238,7 @@ class WavStream
 		SoLoudImporter.WavStream_getLoopPoint(@objhandle)
 	end
 	def set_filter(aFilterId, aFilter)
-		SoLoudImporter.WavStream_setFilter(@objhandle, aFilterId, aFilter.objhandle)
+		SoLoudImporter.WavStream_setFilter(@objhandle, aFilterId, (aFilter ? aFilter.objhandle : 0))
 	end
 	def stop()
 		SoLoudImporter.WavStream_stop(@objhandle)
